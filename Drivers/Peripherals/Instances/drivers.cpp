@@ -26,7 +26,6 @@ BNO085 *bno085Handle[5] = {nullptr, nullptr, nullptr, nullptr, nullptr};
 // Driver construction. Called once from the init thread (general_thread.cpp)
 // before any task that uses these handles is created.
 void constructDrivers() {
-    ODRIVES1::initBus(&hfdcan1);
     for (size_t i = 0; i < NUM_ODRIVES; i++) {
         odriveS1Handle[i] = new (&odriveS1Storage[i]) ODRIVES1(&hfdcan1, ODRIVE_NODE_IDS[i]);
     }

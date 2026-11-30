@@ -25,7 +25,7 @@ extern "C" void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t 
         const uint32_t cmdId = header.Identifier & 0x1F;
 
         // this is assuming the 0, 1, 2, 3 nodeID naming
-        if (nodeId < NUM_ODRIVES && odriveHandle[nodeId] != nullptr) 
+        if (nodeId < NUM_ODRIVES && odriveS1Handle[nodeId] != nullptr) 
         {
             odriveS1Handle[nodeId]->handleFrame(cmdId, data);
         }
