@@ -758,6 +758,18 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
   {
     bit = (1u << 1);
   }
+  else if (GPIO_Pin == GPIO_PIN_14)
+  {
+    bit = (1u << 2);
+  }
+  else if (GPIO_Pin == GPIO_PIN_15)
+  {
+    bit = (1u << 3);
+  }
+  else if (GPIO_Pin == GPIO_PIN_6)
+  {
+    bit = (1u << 4);
+  }
   // Edges before the BNO task exists are dropped; the task polls INT, so it
   // still picks up whatever the sensor has waiting once it starts.
   if(bit && updateBNO085Handle != NULL)

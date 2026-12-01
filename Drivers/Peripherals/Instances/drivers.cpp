@@ -5,6 +5,9 @@
 // All the hardware handles
 extern FDCAN_HandleTypeDef hfdcan1;
 extern I2C_HandleTypeDef hi2c1; 
+extern I2C_HandleTypeDef hi2c2;
+extern I2C_HandleTypeDef hi2c3;
+
 
 
 
@@ -16,6 +19,9 @@ alignas(ODRIVES1) static uint8_t odrives1Storage[sizeof(ODRIVES1)];
 alignas(MSA311) static uint8_t msa311Storage[sizeof(MSA311)];
 alignas(BNO085) static uint8_t bno085Storage[sizeof(BNO085)];
 alignas(BNO085) static uint8_t bno085Storage2[sizeof(BNO085)];
+alignas(BNO085) static uint8_t bno085Storage3[sizeof(BNO085)];
+alignas(BNO085) static uint8_t bno085Storage4[sizeof(BNO085)];
+alignas(BNO085) static uint8_t bno085Storage5[sizeof(BNO085)];
 
 // Now we create global handles that we can use anywhere!
 ODRIVES1 *odriveS1Handle = nullptr;
@@ -30,5 +36,8 @@ void constructDrivers() {
 	//MSA311Handle = new (&msa311Storage) MSA311(&hi2c1);
 	bno085Handle[0] = new (&bno085Storage) BNO085(&hi2c1, GPIOF, GPIO_PIN_3, false);
 	bno085Handle[1] = new (&bno085Storage2) BNO085(&hi2c1, GPIOG, GPIO_PIN_12, true);
+	bno085Handle[2] = new (&bno085Storage3) BNO085(&hi2c2, GPIOD, GPIO_PIN_14, true);
+	bno085Handle[3] = new (&bno085Storage4) BNO085(&hi2c2, GPIOD, GPIO_PIN_15, true);
+	bno085Handle[4] = new (&bno085Storage5) BNO085(&hi2c3, GPIOC, GPIO_PIN_6, true);
 	// MPU6050Handle = new (&mpu6050Storage) MPU6050(&hi2c1);
 }
