@@ -14,36 +14,21 @@
 #include <algorithm>
 #include <cstring>
 
-ODRIVES1::ODRIVES1 (FDCAN_HandleTypeDef* fdcanhandle) : _can(fdcanhandle) {
-	// TODO: Add Error Handling
-	// Configure Filter
-	this->odriveCanFilter.IdType = FDCAN_STANDARD_ID;
-	this->odriveCanFilter.FilterIndex = 0;
-	// Set our filter to mask so it uses ID1 as a value and ID2 as mask
-	this->odriveCanFilter.FilterType = FDCAN_FILTER_MASK;
-	this->odriveCanFilter.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
-	// Assume node_id of Odrive is 0
-	this->odriveCanFilter.FilterID1 = 0x000;
-	// Mask first five bits (16 bit mask, 11 bit CAN address)
-	this->odriveCanFilter.FilterID2 = 0b11111 << 10;
-	this->odriveCanFilter.RxBufferIndex = 0;
+ODRIVES1::ODRIVES1 (FDCAN_HandleTypeDef* fdcanhandle, uint8_t nodeId)
+	: _can(fdcanhandle), _nodeId(nodeId) {
 
-	if (HAL_FDCAN_ConfigFilter(this->_can, &this->odriveCanFilter) != HAL_OK) {
-		BSP_LED_On(LED_RED);
-	}
-
-	if (HAL_FDCAN_Start(this->_can) != HAL_OK) {
-		BSP_LED_On(LED_RED);
-	}
-
-	if (HAL_FDCAN_ActivateNotification(this->_can, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0) != HAL_OK) {
-		BSP_LED_On(LED_RED);
-	}
 }
 
-HAL_StatusTypeDef ODRIVES1::sendMsgCAN(uint32_t identifier, bool isRemote, const uint8_t* txBuffer) {
+
+void ODRIVES1::handleFrame(uint32_t cmdId, const uint8_t* data) {
+	memcpy(this->odriveRxBuffer, data, 8);
+	this->responseCallback(cmdId);
+}
+
+HAL_StatusTypeDef ODRIVES1::sendMsgCAN(uint32_t cmdId, bool isRemote, const uint8_t* txBuffer) {
 	FDCAN_TxHeaderTypeDef txHeader;
-	txHeader.Identifier = identifier;
+	// Bits 10->5 are node id, bits 4->0 are command id.
+	txHeader.Identifier = (static_cast<uint32_t>(this->_nodeId) << 5) | (cmdId & 0x1F);
 	txHeader.IdType = FDCAN_STANDARD_ID;
 	if (isRemote) {
 		txHeader.TxFrameType = FDCAN_REMOTE_FRAME;

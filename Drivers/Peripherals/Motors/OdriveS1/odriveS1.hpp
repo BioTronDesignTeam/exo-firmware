@@ -16,12 +16,11 @@
 class ODRIVES1 {
 private:
 	FDCAN_HandleTypeDef* _can;
-	FDCAN_FilterTypeDef odriveCanFilter;
+	uint8_t _nodeId;
 
 public:
 	// Internal States
-	uint8_t odriveRxBuffer[FDCAN_DLC_BYTES_8] = {0};
-	FDCAN_RxHeaderTypeDef odriveCanRxHeader= {0};
+    uint8_t odriveRxBuffer[8] = {0};
 	odrive_can_version_t version = {0};
 	odrive_can_heartbeat_t heartbeat = {0};
 	odrive_can_error_t error = {0};
@@ -34,11 +33,11 @@ public:
 	odrive_can_power_t power = {0};
 	odrive_can_txSdo_t latestEndpointChange = {0};
 
-
-	ODRIVES1 (FDCAN_HandleTypeDef* fdcanhandle);
-
-	// CAN send function
-	HAL_StatusTypeDef sendMsgCAN(uint32_t identifier, bool isRemote, const uint8_t* txBuffer = nullptr);
+	ODRIVES1 (FDCAN_HandleTypeDef* fdcanhandle, uint8_t nodeId);
+	// Called from the FDCAN RX interrupt with a frame addressed to this node.
+	void handleFrame(uint32_t cmdId, const uint8_t* data);
+	// CAN send function. cmdId is the 5-bit command ID. The node ID is added inside.
+	HAL_StatusTypeDef sendMsgCAN(uint32_t cmdId, bool isRemote, const uint8_t* txBuffer = nullptr);
 
 	// Getters
 	HAL_StatusTypeDef getVersion();
